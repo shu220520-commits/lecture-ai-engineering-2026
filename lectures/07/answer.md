@@ -74,11 +74,28 @@
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎 
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+動作：質問に対して回答が問題なく生成できる。自分の能力を超えたことに対してできないと回答できる。
+公開範囲：ほかアカウントや何も入力しない状態ではログインできない
+構成：
+| サービス | 役割 | 対応するリソース（中心） | 関連リソース |
+
+| CloudFront | 画面を HTTPS で配信する（CDN） | `aws_cloudfront_distribution.website` | `aws_cloudfront_origin_access_control.website` |
+| S3 | 画面のファイル（HTML/JS/CSS）を置く | `aws_s3_bucket.website` | `aws_s3_bucket_policy.website`<br>`aws_s3_bucket_public_access_block.website`<br>`aws_s3_bucket_cors_configuration.website`<br>`aws_s3_object.index_html`<br>`aws_s3_object.config_js`<br>`aws_s3_object.frontend[...]` |
+| Cognito | ログインと利用者の管理 | `aws_cognito_user_pool.chatbot` | `aws_cognito_user_pool_client.chatbot`<br>`aws_cognito_user.allowed[0]` |
+| API Gateway | API の入口。ログイン済みか確認して Lambda に渡す | `aws_api_gateway_rest_api.chatbot` | `aws_api_gateway_stage.prod`<br>`aws_api_gateway_deployment.chatbot`<br>`aws_api_gateway_authorizer.cognito`<br>`aws_api_gateway_resource.chat`<br>`aws_api_gateway_method.*` / `aws_api_gateway_integration.*` など |
+| Lambda | チャットの処理を実行し、Bedrock を呼び出す | `aws_lambda_function.chat` | `aws_lambda_permission.api_gateway`<br>`aws_cloudwatch_log_group.chat_lambda`<br>`aws_iam_role.chat_lambda`<br>`aws_iam_role_policy_attachment.chat_lambda_basic` |
+| Bedrock | 生成 AI で応答を作る | なし（AWS が提供するモデルを使うため、Terraform では作成しない） | `aws_iam_role_policy.chat_lambda_bedrock`（Lambda からの呼び出しを許可） |
+月額試算：推論の月額 = 質問数 ×（入力トークン数 × 入力単価 ＋ 出力トークン数 × 出力単価）で計算します.
+質問数は２万回仮定
+20,000　* (6*0.06USD/1M token+301*0.24USD/1M token)= 1.452 USD(233.37円)
+
+- AI ツールを使った箇所と、自分で確かめた範囲：構成についてどのリソースがそれぞれどこに当てはまるかの確認をAIツールを使用して確認した。terraform state listを実行する際のエラーについて確認した。動作や公開範囲、月額試算については自分で検討した。
+
+
+- 気づき・疑問：予想していたより月額試算が低く、個人で使用する想定であれば、金額はそれほど気にしなくてもよいのではないかと思った。質問を繰り返すと予想以上に質問Tokenが使われて、試算と合わなくなる可能性については気を付けなければならないと感じた。実際にLLMを使用したアプリを作成する場合には、入力Tokenの挙動について注意すべきと感じた。
 
 ### 実装 の記録
 
@@ -122,6 +139,6 @@
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
-- `terraform destroy` の最後の行：
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+- 片付けの状況：済
+- `terraform destroy` の最後の行：Destroy complete! Resources: 36 destroyed.
+- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：バケット simplechat-tfstate-●●●●●●●●●●●●●-us-east-1 を削除しました。
