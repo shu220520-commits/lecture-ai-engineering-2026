@@ -4,23 +4,71 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`："E1R68MBTOHPH4N"
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401 
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
+[{"text": "もちろんです！私は以下のことができます：\n\n1. **質問に回答する：** さまざまなトピックに関する質問に回答します（例：歴史、科学、技術、文化、言語など）。\n\n2. **情報提供：** 特定のトピックについて詳細な情報や説明を提供します。\n\n3. **文章作成：** エッセイ、レポート、ストーリー、またはビジネス文書などの文章を書くのを手伝います。\n\n4. **言語翻訳：** 主要な言語間の翻訳を行えます。\n\n5. **学習支援：** 勉強のアドバイスや特定の科目の理解を助ける説明を提供します。\n\n6. **プログラミングの質問：** プログラミング言語に関する質問やコードの解説をします。\n\n7. **アドバイス：** 一般的なアドバイス（例：キャリア、健康、生活習慣）を提供します。\n\n8. **クイズやテスト：** 特定のトピックに関するクイズやテストを作成します。\n\n9. **創造的なアイデア：** アイデア出しやブレインストーミングのお手伝い。\n\n10. **エンターテイメント：** ジョークやトリビアなど、楽しい情報を提供します。\n\n具体的に何をしたいのか教えていただければ、より具体的なサポートを提供できます。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 6, "outputTokens": 301, "totalTokens": 307, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
 
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：今回課題の最中に自分のメールアドレスを入力間違えしてテンポラリーパスワードのメールが届かないという事象が起こってしまった。実際の運用でも起こりうるミスであり、注意することが必要だと感じた。また、課題の通り進めただけではあるが、自分が想定していた以上に簡単に作成することができた。
 
 ## 宿題
 
